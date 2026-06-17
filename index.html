@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hello Financial Freedom</title>
+<style>
+  :root{--bg:#f7f6f3;--surface:#ffffff;--surface2:#f0efe9;--border:#e2e0d8;--border2:#cccac0;--text:#1a1916;--text2:#6b6960;--text3:#9c9a91;--green:#1d7a52;--green-bg:#e8f5ee;--red:#b83232;--red-bg:#fceaea;--amber:#9a6200;--amber-bg:#fef3d8;--blue:#1a5fa0;--blue-bg:#e8f0fb;--radius:12px;--radius-sm:8px;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);font-size:14px;min-height:100vh;}
+  .header{background:var(--surface);border-bottom:1px solid var(--border);padding:16px 20px;position:sticky;top:0;z-index:10;}
+  .header h1{font-size:17px;font-weight:600;}
+  .header p{font-size:12px;color:var(--text3);margin-top:2px;}
+  .nav{display:flex;background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:53px;z-index:9;}
+  .nav-btn{flex:1;padding:11px 2px;font-size:11px;font-weight:500;color:var(--text2);border:none;background:none;cursor:pointer;border-bottom:2px solid transparent;}
+  .nav-btn.active{color:var(--text);border-bottom-color:var(--text);}
+  .page{display:none;padding:16px;max-width:480px;margin:0 auto;padding-bottom:40px;}
+  .page.active{display:block;}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px;}
+  .card-title{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:12px;}
+  .metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;}
+  .metric{background:var(--surface2);border-radius:var(--radius-sm);padding:12px;}
+  .metric-label{font-size:11px;color:var(--text3);margin-bottom:4px;}
+  .metric-value{font-size:20px;font-weight:700;letter-spacing:-.5px;}
+  .green{color:var(--green);} .red{color:var(--red);} .amber{color:var(--amber);}
+  label{display:block;font-size:12px;font-weight:500;color:var(--text2);margin-bottom:4px;margin-top:10px;}
+  label:first-child{margin-top:0;}
+  input,select{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:14px;color:var(--text);background:var(--surface);outline:none;}
+  input:focus,select:focus{border-color:var(--border2);}
+  .btn{display:block;width:100%;padding:12px;border-radius:var(--radius-sm);font-size:14px;font-weight:600;cursor:pointer;border:none;margin-top:10px;}
+  .btn:active{opacity:.75;}
+  .btn-primary{background:var(--text);color:#fff;}
+  .btn-ghost{background:none;border:1px solid var(--border2);color:var(--text);}
+  .btn-sm{padding:5px 10px;font-size:12px;width:auto;margin:0;border-radius:6px;cursor:pointer;border:none;}
+  .btn-danger-sm{background:var(--red-bg);color:var(--red);}
+  .btn-success-sm{background:var(--green-bg);color:var(--green);font-weight:600;}
+  .btn-outline-sm{background:none;border:1px solid var(--border2);color:var(--text);}
+  .section-heading{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;margin:18px 0 8px;}
+  .list-item{display:flex;justify-content:space-between;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--border);gap:8px;}
+  .list-item:last-child{border-bottom:none;}
+  .list-item-info{flex:1;min-width:0;}
+  .list-item-name{font-size:13px;font-weight:500;}
+  .list-item-meta{font-size:11px;color:var(--text3);margin-top:2px;}
+  .list-item-amount{font-size:13px;font-weight:600;}
+  .empty{text-align:center;padding:24px 0;color:var(--text3);font-size:13px;}
+  .progress-bg{height:5px;background:var(--surface2);border-radius:99px;overflow:hidden;margin-top:6px;}
+  .progress-fill{height:100%;border-radius:99px;background:var(--green);}
+  .progress-fill.red{background:var(--red);}
+  .progress-fill.amber{background:var(--amber);}
+  .debt-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-bottom:10px;}
+  .debt-card.done{opacity:.45;}
+  .debt-card.urgent{border-left:3px solid var(--red);}
+  .debt-card.soon{border-left:3px solid var(--amber);}
+  .debt-name{font-size:14px;font-weight:600;}
+  .debt-meta{font-size:11px;color:var(--text3);margin-top:2px;margin-bottom:10px;}
+  .debt-amounts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;}
+  .debt-stat{background:var(--surface2);border-radius:8px;padding:8px 10px;}
+  .debt-stat-label{font-size:10px;color:var(--text3);margin-bottom:2px;}
+  .debt-stat-value{font-size:15px;font-weight:700;}
+  .debt-actions{display:flex;gap:8px;flex-wrap:wrap;}
+  .update-form{background:var(--surface2);border-radius:var(--radius-sm);padding:12px;margin-top:10px;display:none;}
+  .update-form.open{display:block;}
+  .note-box{font-size:11px;background:var(--amber-bg);color:var(--amber);padding:6px 9px;border-radius:6px;margin-bottom:10px;}
+  .note-box.info{background:var(--blue-bg);color:var(--blue);}
+  .note-box.success{background:var(--green-bg);color:var(--green);}
+  .divider{height:1px;background:var(--border);margin:10px 0;}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--text);color:#fff;padding:10px 20px;border-radius:99px;font-size:13px;font-weight:500;opacity:0;transition:opacity .2s;pointer-events:none;z-index:100;white-space:nowrap;}
+  .toast.show{opacity:1;}
+  .month-header{font-size:13px;font-weight:700;color:var(--text);background:var(--surface2);padding:8px 12px;border-radius:var(--radius-sm);margin:14px 0 8px;}
+  .checklist-item{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);}
+  .checklist-item:last-child{border-bottom:none;}
+  .checklist-item input[type=checkbox]{width:18px;height:18px;margin-top:1px;flex-shrink:0;accent-color:var(--green);}
+  .checklist-text{font-size:13px;color:var(--text);line-height:1.4;}
+  .checklist-text.checked{text-decoration:line-through;color:var(--text3);}
+  .due-badge{display:inline-block;font-size:10px;font-weight:700;padding:2px 7px;border-radius:99px;margin-left:6px;}
+  .due-red{background:var(--red-bg);color:var(--red);}
+  .due-amber{background:var(--amber-bg);color:var(--amber);}
+  .due-normal{background:var(--surface2);color:var(--text2);}
+  .done-badge{display:inline-block;font-size:10px;font-weight:700;padding:2px 7px;border-radius:99px;margin-left:6px;background:var(--green-bg);color:var(--green);}
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>Hello Financial Freedom 🌱</h1>
+  <p id="current-date"></p>
+</div>
+<div class="nav">
+  <button class="nav-btn active" onclick="showPage('log',this)">📝 Log</button>
+  <button class="nav-btn" onclick="showPage('summary',this)">📊 Summary</button>
+  <button class="nav-btn" onclick="showPage('debts',this)">💳 Debts</button>
+  <button class="nav-btn" onclick="showPage('friday',this)">📅 Friday</button>
+  <button class="nav-btn" onclick="showPage('info',this)">📋 Info</button>
+</div>
+
+<!-- LOG -->
+<div id="page-log" class="page active">
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">
+      <div><div style="font-size:11px;color:var(--text3);margin-bottom:2px;">This week's income</div><div style="font-size:24px;font-weight:700;letter-spacing:-.5px;" class="green" id="log-income">0</div></div>
+      <div style="text-align:right;"><div style="font-size:11px;color:var(--text3);margin-bottom:2px;">Spent so far</div><div style="font-size:20px;font-weight:700;" class="red" id="log-spent">0</div></div>
+    </div>
+    <div style="font-size:12px;color:var(--text2);margin-bottom:4px;">Remaining</div>
+    <div style="font-size:18px;font-weight:700;" id="log-remaining">0</div>
+    <div class="progress-bg" style="margin-top:8px;"><div class="progress-fill" id="log-progress" style="width:0%"></div></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Add income received</div>
+    <label>Source</label><input type="text" id="income-note" placeholder="e.g. Matt, Kristie, Michael...">
+    <label>Expected amount (₱)</label><input type="number" id="income-expected" placeholder="e.g. 16800">
+    <label>Actual received (₱)</label><input type="number" id="income-input" placeholder="e.g. 17500 (after conversion)">
+    <button class="btn btn-ghost" onclick="setIncome()">+ Add income</button>
+  </div>
+  <div class="card">
+    <div class="card-title">Log expense</div>
+    <label>Description</label><input type="text" id="exp-desc" placeholder="e.g. Jollibee, Gas, Tom baon">
+    <label>Amount</label><input type="number" id="exp-amount" placeholder="0">
+    <label>Category</label>
+    <select id="exp-cat">
+      <option value="">Select category</option>
+      <option>🍚 Food &amp; groceries</option>
+      <option>🏠 House &amp; utilities</option>
+      <option>👦 Alfonsso</option>
+      <option>🚗 Transport</option>
+      <option>💊 Health &amp; meds</option>
+      <option>🛍️ Personal</option>
+      <option>🎒 Tom baon</option>
+      <option>📦 Miscellaneous</option>
+    </select>
+    <button class="btn btn-primary" onclick="addExpense()">Add expense</button>
+  </div>
+  <div class="section-heading">Today's entries</div>
+  <div class="card" id="today-entries"><div class="empty">Nothing logged today yet</div></div>
+</div>
+
+<!-- SUMMARY -->
+<div id="page-summary" class="page">
+  <div class="metric-grid">
+    <div class="metric"><div class="metric-label">Week income</div><div class="metric-value green" id="sum-income">₱0</div></div>
+    <div class="metric"><div class="metric-label">Total spent</div><div class="metric-value red" id="sum-spent">₱0</div></div>
+    <div class="metric"><div class="metric-label">Remaining</div><div class="metric-value" id="sum-remaining">₱0</div></div>
+    <div class="metric"><div class="metric-label">Entries</div><div class="metric-value" id="sum-count">0</div></div>
+  </div>
+  <div class="section-heading">By category</div>
+  <div class="card" id="cat-list"><div class="empty">No entries yet</div></div>
+  <div class="section-heading">All entries this week</div>
+  <div class="card" id="all-entries"><div class="empty">No entries yet</div></div>
+  <div class="section-heading">Week history</div>
+  <div id="week-history-chart" style="margin-bottom:8px;"></div>
+  <div class="card" id="week-history-list"><div class="empty">Close out a week to see history here</div></div>
+  <button class="btn btn-ghost" onclick="closeWeek()"  style="color:var(--green);border-color:var(--green);margin-top:8px;">&#10003; Close out week &amp; save to history</button>
+</div>
+
+<!-- DEBTS -->
+<div id="page-debts" class="page">
+  <div class="metric-grid">
+    <div class="metric"><div class="metric-label">Total debt balance</div><div class="metric-value red" id="debt-total">₱0</div></div>
+    <div class="metric"><div class="metric-label">Active debts</div><div class="metric-value" id="debt-count">0</div></div>
+  </div>
+  <div class="note-box info" style="margin-bottom:12px;">Tap "Mark paid" after each payment. Use "Update balance" to add interest if any. Debts disappear when fully paid. 🎉</div>
+  <div id="debt-list"></div>
+</div>
+
+<!-- FRIDAY -->
+<div id="page-friday" class="page">
+  <div class="note-box success" style="padding:12px;border-radius:var(--radius);margin-bottom:12px;">
+    <div style="font-size:15px;font-weight:700;margin-bottom:4px;">Friday Reset Checklist</div>
+    <div style="font-size:12px;">Do this every Friday when Matt pays — takes 10 minutes.</div>
+  </div>
+  <div class="card">
+    <div class="card-title">Step 1 — Check all balances</div>
+    <div class="checklist-item"><input type="checkbox" onchange="saveChecklist()"><div class="checklist-text">Check Maya (Matt's PayPal payment)</div></div>
+    <div class="checklist-item"><input type="checkbox" onchange="saveChecklist()"><div class="checklist-text">Check UnionBank (Kristie + Wilma payments)</div></div>
+    <div class="checklist-item"><input type="checkbox" onchange="saveChecklist()"><div class="checklist-text">Check GCash (Michael's payment + daily spend)</div></div>
+    <div class="checklist-item"><input type="checkbox" onchange="saveChecklist()"><div class="checklist-text">Check Landbank (Tom's salary)</div></div>
+    <div class="checklist-item"><input type="checkbox" onchange="saveChecklist()"><div class="checklist-text">Check GoTyme, Uno, and cash on hand</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Step 2 — Log income in tracker</div>
+    <div class="checklist-item"><input type="checkbox" onchange="saveChecklist()"><div class="checklist-text">Log Matt's ₱16,800 in the Log tab</div></div>
+    <div class="checklist-item"><input type="checkbox" onchange="saveChecklist()"><div class="checklist-text">Log Kristie's ₱2,520 if received this week</div></div>
+    <div class="checklist-item"><input type="checkbox" onchange="saveChecklist()"><div class="checklist-text">Log any other income received this week</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Step 3 — Pay debts due this week</div>
+    <div class="checklist-item"><input type="checkbox" onchange="saveChecklist()"><div class="checklist-text">Open Debts tab — check what's due in next 7 days (red and amber badges)</div></div>
+    <div class="checklist-item"><input type="checkbox" onchange="saveChecklist()"><div class="checklist-text">Pay urgent debts first (red border = due within 3 days)</div></div>
+    <div class="checklist-item"><input type="checkbox" onchange="saveChecklist()"><div class="checklist-text">Tap "Mark paid" for each one you pay</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Step 4 — Set weekly budget</div>
+    <div class="checklist-item"><input type="checkbox" onchange="saveChecklist()"><div class="checklist-text">After paying debts — check how much is left for living</div></div>
+    <div class="checklist-item"><input type="checkbox" onchange="saveChecklist()"><div class="checklist-text">Transfer weekly spending money to GCash</div></div>
+    <div class="checklist-item"><input type="checkbox" onchange="saveChecklist()"><div class="checklist-text">Keep the rest in Maya — do not touch unless planned</div></div>
+    <div class="checklist-item"><input type="checkbox" onchange="saveChecklist()"><div class="checklist-text">Send partial payment to SMDC if possible (until August)</div></div>
+  </div>
+  <button class="btn btn-ghost" onclick="resetChecklist()">Reset checklist for next Friday</button>
+</div>
+
+<!-- INFO -->
+<div id="page-info" class="page">
+  <div class="card">
+    <div class="card-title">Income sources</div>
+    <div class="list-item"><div class="list-item-info"><div class="list-item-name">Matt</div><div class="list-item-meta">Every Friday · PayPal to Maya</div></div><div class="list-item-amount green">₱16,800/wk</div></div>
+    <div class="list-item"><div class="list-item-info"><div class="list-item-name">Kristie</div><div class="list-item-meta">Every Sunday · UnionBank</div></div><div class="list-item-amount green">₱2,520/wk</div></div>
+    <div class="list-item"><div class="list-item-info"><div class="list-item-name">Michael</div><div class="list-item-meta">Whenever he can · GCash</div></div><div class="list-item-amount green">₱2,800/wk</div></div>
+    <div class="list-item"><div class="list-item-info"><div class="list-item-name">Wilma</div><div class="list-item-meta">1st week of month · UnionBank</div></div><div class="list-item-amount green">₱5,600/mo</div></div>
+    <div class="list-item"><div class="list-item-info"><div class="list-item-name">Tom salary + allowance</div><div class="list-item-meta">Monthly · Landbank</div></div><div class="list-item-amount green">~₱13,500/mo</div></div>
+    <div class="divider"></div>
+    <div style="display:flex;justify-content:space-between;"><span style="font-size:12px;font-weight:600;color:var(--text2);">Est. monthly total</span><span style="font-size:16px;font-weight:700;" class="green">~₱107,580</span></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Monthly fixed expenses</div>
+    <div class="list-item"><div class="list-item-info"><div class="list-item-name">Alfonsso therapy</div><div class="list-item-meta">₱1,850/week</div></div><div class="list-item-amount red">₱7,400</div></div>
+    <div class="list-item"><div class="list-item-info"><div class="list-item-name">Groceries</div><div class="list-item-meta">Once/month + top-ups</div></div><div class="list-item-amount red">~₱10,000</div></div>
+    <div class="list-item"><div class="list-item-info"><div class="list-item-name">Gas</div><div class="list-item-meta">Varies</div></div><div class="list-item-amount red">~₱8,000</div></div>
+    <div class="list-item"><div class="list-item-info"><div class="list-item-name">Coffee beans</div><div class="list-item-meta">₱1,800 every 10 days</div></div><div class="list-item-amount red">₱5,400</div></div>
+    <div class="list-item"><div class="list-item-info"><div class="list-item-name">Electricity</div><div class="list-item-meta">Due last week of month</div></div><div class="list-item-amount red">~₱4,900</div></div>
+    <div class="list-item"><div class="list-item-info"><div class="list-item-name">Pag-IBIG</div><div class="list-item-meta">Due every 12th + ₱16,900 arrears</div></div><div class="list-item-amount red">₱5,800</div></div>
+    <div class="list-item"><div class="list-item-info"><div class="list-item-name">Tirzepatide + peptides</div><div class="list-item-meta">You and Tom</div></div><div class="list-item-amount red">~₱5,500</div></div>
+    <div class="list-item"><div class="list-item-info"><div class="list-item-name">Alfonsso milk + diapers</div><div class="list-item-meta">Reactive buying</div></div><div class="list-item-amount red">~₱5,000</div></div>
+    <div class="list-item"><div class="list-item-info"><div class="list-item-name">PLDT + Smart Postpaid</div><div class="list-item-meta">Internet + mobile</div></div><div class="list-item-amount red">₱2,998</div></div>
+    <div class="list-item"><div class="list-item-info"><div class="list-item-name">Paluwagan + huloga (Tom)</div><div class="list-item-meta">Varies ₱4k–₱6k/month</div></div><div class="list-item-amount red">~₱5,000</div></div>
+    <div class="list-item"><div class="list-item-info"><div class="list-item-name">Subscriptions</div><div class="list-item-meta">Spotify, YouTube, Google, ChatGPT</div></div><div class="list-item-amount red">₱1,738</div></div>
+    <div class="list-item"><div class="list-item-info"><div class="list-item-name">Tom's daily baon</div><div class="list-item-meta">~₱150–200/day x 22 days · log daily too</div></div><div class="list-item-amount red">~₱3,850</div></div>
+    <div class="divider"></div>
+    <div style="display:flex;justify-content:space-between;"><span style="font-size:12px;font-weight:600;color:var(--text2);">Est. monthly living expenses</span><span style="font-size:16px;font-weight:700;" class="red">~₱72,606</span></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Income log history</div>
+    <div id="weekly-history"><div class="empty">No income logged yet</div></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script>
+function getData(){try{return JSON.parse(localStorage.getItem('rt_data')||'{}');}catch(e){return{};}}
+function saveData(d){localStorage.setItem('rt_data',JSON.stringify(d));}
+function fmt(n){return'₱'+Math.round(n).toLocaleString();}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2000);}
+
+function showPage(name,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  btn.classList.add('active');
+  renderAll();
+}
+
+function setIncome(){
+  var actual=parseFloat(document.getElementById('income-input').value);
+  var expected=parseFloat(document.getElementById('income-expected').value)||0;
+  var note=document.getElementById('income-note').value||'Income';
+  if(!actual||actual<=0){toast('Enter actual amount received');return;}
+  var d=getData();
+  d.weekIncome=(d.weekIncome||0)+actual;
+  d.weeklyHistory=d.weeklyHistory||[];
+  var diff=expected>0?actual-expected:0;
+  d.weeklyHistory.unshift({amount:actual,expected:expected,diff:diff,note:note,date:new Date().toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'})});
+  saveData(d);
+  document.getElementById('income-input').value='';
+  document.getElementById('income-expected').value='';
+  document.getElementById('income-note').value='';
+  var msg='Income added! +'+fmt(actual);
+  if(diff>0) msg+=' (+'+fmt(diff)+' from conversion!)';
+  else if(diff<0) msg+=' ('+fmt(diff)+' from expected)';
+  toast(msg);
+  renderAll();
+}
+
+function addExpense(){
+  const desc=document.getElementById('exp-desc').value.trim();
+  const amount=parseFloat(document.getElementById('exp-amount').value);
+  const cat=document.getElementById('exp-cat').value;
+  if(!desc||!amount||amount<=0||!cat){toast('Fill in all fields');return;}
+  const d=getData();d.expenses=d.expenses||[];
+  const now=new Date();
+  d.expenses.push({id:Date.now(),desc,amount,cat,time:now.toLocaleTimeString('en-PH',{hour:'2-digit',minute:'2-digit'}),date:now.toLocaleDateString('en-PH',{month:'short',day:'numeric'})});
+  saveData(d);
+  document.getElementById('exp-desc').value='';
+  document.getElementById('exp-amount').value='';
+  document.getElementById('exp-cat').value='';
+  toast('Logged: '+desc);
+  renderAll();
+}
+
+function deleteExpense(id){
+  const d=getData();d.expenses=(d.expenses||[]).filter(e=>e.id!==id);saveData(d);toast('Removed');renderAll();
+}
+
+function closeWeek(){
+  if(!confirm('Save this week to history and start fresh?'))return;
+  var d=getData();
+  var expenses=d.expenses||[];
+  var weekIncome=d.weekIncome||0;
+  var totalSpent=expenses.reduce(function(s,e){return s+e.amount;},0);
+  var catTotals={};
+  expenses.forEach(function(e){catTotals[e.cat]=(catTotals[e.cat]||0)+e.amount;});
+  d.weekHistory=d.weekHistory||[];
+  d.weekHistory.unshift({weekIncome:weekIncome,totalSpent:totalSpent,remaining:weekIncome-totalSpent,catTotals:catTotals,count:expenses.length,date:new Date().toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'})});
+  d.expenses=[];
+  d.weekIncome=0;
+  saveData(d);
+  toast('Week saved to history!');
+  renderAll();
+}
+
+function getDefaultDebts(){
+  return[
+    {id:1,name:'Juanhand',sub:'4th of 6',balance:5578,original:5578,monthly:5578,dueDay:19,endLabel:'Aug 2026',group:'Installment loans',note:'',paid:false},
+    {id:2,name:'Juanhand',sub:'2nd of 4',balance:3393,original:3393,monthly:3393,dueDay:25,endLabel:'Oct 2026',group:'Installment loans',note:'',paid:false},
+    {id:3,name:'TikTok PayLater (Rachelle)',sub:'12-month loan',balance:4480,original:4480,monthly:4480,dueDay:25,endLabel:'Jun 2027',group:'Installment loans',note:'',paid:false},
+    {id:4,name:'TikTok Cash Loan #1',sub:'3rd of 6',balance:727,original:727,monthly:727,dueDay:26,endLabel:'Sep 2026',group:'Installment loans',note:'',paid:false},
+    {id:5,name:'TikTok Cash Loan #2',sub:'5th of 6',balance:1154,original:1154,monthly:1154,dueDay:30,endLabel:'Jul 2026',group:'Installment loans',note:'',paid:false},
+    {id:6,name:'TikTok Cash Loan #3',sub:'1st of 6',balance:1772,original:1772,monthly:1772,dueDay:30,endLabel:'Nov 2026',group:'Installment loans',note:'',paid:false},
+    {id:7,name:'Tom TikTok PayLater',sub:'1st of 3',balance:1700,original:1700,monthly:1700,dueDay:1,endLabel:'Aug 2026',group:'Installment loans',note:'',paid:false},
+    {id:8,name:'SMDC',sub:'Ends August 2025!',balance:20200,original:20200,monthly:10100,dueDay:30,endLabel:'Aug 2026',group:'Installment loans',note:'Partial payments accepted. May overdue included. Done after August!',paid:false},
+    {id:9,name:'Juanhand',sub:'1st of 6',balance:3122,original:3122,monthly:3122,dueDay:3,endLabel:'Dec 2026',group:'Installment loans',note:'',paid:false},
+    {id:10,name:'Apple SPayLater #1',sub:'LAST PAYMENT Jul 5!',balance:986,original:986,monthly:986,dueDay:5,endLabel:'Jul 2026',group:'Installment loans',note:'Final payment on headphones — then done forever!',paid:false},
+    {id:11,name:'Apple SPayLater #2',sub:'2nd of 6',balance:1936,original:1936,monthly:1936,dueDay:5,endLabel:'Dec 2026',group:'Installment loans',note:'',paid:false},
+    {id:12,name:'SPayLater (Rachelle)',sub:'1st of 3',balance:4800,original:4800,monthly:1600,dueDay:5,endLabel:'Sep 2026',group:'Installment loans',note:'Work station items. Done September 5.',paid:false},
+    {id:13,name:'Tom SPayLater',sub:'1st of 3',balance:3700,original:3700,monthly:3700,dueDay:15,endLabel:'Sep 2026',group:'Installment loans',note:'',paid:false},
+    {id:14,name:'UnionBank CC',sub:'Credit limit 40k',balance:13539,original:13539,monthly:1092,dueDay:6,endLabel:null,group:'Credit cards',note:'Min due 1,091.62. Pay more to reduce balance faster.',paid:false},
+    {id:15,name:'CIMB Revi',sub:'Revolving credit',balance:46017,original:46017,monthly:3750,dueDay:1,endLabel:null,group:'Credit cards',note:'Interest adds monthly. Pay more than minimum to reduce balance.',paid:false},
+    {id:16,name:'Maya Easy Credit',sub:'Full balance due each cycle',balance:18997,original:18997,monthly:18997,dueDay:9,endLabel:null,group:'Credit cards',note:'NOT installment — full amount due every cycle. Kill this after small loans are done.',paid:false},
+    {id:17,name:'Maya Lenders CC',sub:'Credit card',balance:14048,original:14048,monthly:14048,dueDay:null,endLabel:null,group:'Credit cards',note:'',paid:false},
+    {id:18,name:'GCredit',sub:'Almost done!',balance:2549,original:2549,monthly:600,dueDay:null,endLabel:null,group:'Credit cards',note:'Min 600. Full 2,548.76. Almost paid off!',paid:false},
+    {id:19,name:'Pag-IBIG arrears',sub:'Monthly + arrears',balance:16900,original:16900,monthly:5800,dueDay:12,endLabel:null,group:'Other debts',note:'Monthly contribution 5,800 + slowly paying down 16,900 arrears.',paid:false},
+    {id:20,name:'Outing money',sub:'Informal — no due date',balance:19828,original:19828,monthly:0,dueDay:null,endLabel:null,group:'Other debts',note:'Used for milk during panic buying. Pay back when you can.',paid:false},
+    {id:21,name:'EastWest CC (Mom)',sub:'On hold',balance:46000,original:46000,monthly:0,dueDay:null,endLabel:null,group:'Other debts',note:'Growing interest. Coordinate with mom when ready.',paid:false},
+  ];
+}
+
+function getDueBadge(debt){
+  if(!debt.dueDay)return'';
+  const diff=debt.dueDay-new Date().getDate();
+  if(diff<0&&diff>-5)return'<span class="due-badge due-red">OVERDUE</span>';
+  if(diff>=0&&diff<=3)return'<span class="due-badge due-red">Due in '+diff+' day'+(diff===1?'':'s')+'</span>';
+  if(diff>3&&diff<=7)return'<span class="due-badge due-amber">Due '+debt.dueDay+'th</span>';
+  return'<span class="due-badge due-normal">Due '+debt.dueDay+'th</span>';
+}
+
+function toggleForm(id){const f=document.getElementById('form-'+id);if(f)f.classList.toggle('open');}
+
+function markPaid(id){
+  const d=getData();d.debts=d.debts||getDefaultDebts();
+  const debt=d.debts.find(x=>x.id===id);if(!debt)return;
+  debt.balance=Math.max(0,debt.balance-debt.monthly);
+  saveData(d);toast('Payment recorded!');renderAll();
+}
+
+function applyUpdate(id){
+  const pay=parseFloat(document.getElementById('pay-'+id).value)||0;
+  const int=parseFloat(document.getElementById('int-'+id).value)||0;
+  if(pay<=0&&int<=0){toast('Enter payment or interest');return;}
+  const d=getData();d.debts=d.debts||getDefaultDebts();
+  const debt=d.debts.find(x=>x.id===id);if(!debt)return;
+  debt.balance=Math.max(0,debt.balance-pay+int);
+  saveData(d);toast('Balance updated!');toggleForm(id);renderAll();
+}
+
+function renderDebtCard(debt){
+  var card = document.createElement('div');
+  card.className = 'debt-card' + (debt.balance<=0?' done':'') + (debt.dueDay && (debt.dueDay - new Date().getDate())>=0 && (debt.dueDay - new Date().getDate())<=3?' urgent':debt.dueDay && (debt.dueDay - new Date().getDate())>3 && (debt.dueDay - new Date().getDate())<=7?' soon':'');
+
+  if(debt.balance<=0){
+    card.innerHTML = '<div style="display:flex;align-items:center;gap:8px;"><span style="font-size:20px;">&#127881;</span><div><div class="debt-name">'+debt.name+'</div><div class="debt-meta">FULLY PAID!</div></div></div>';
+    return card.outerHTML;
+  }
+
+  var pct = debt.original>0 ? Math.round((1-debt.balance/debt.original)*100) : 0;
+  var barCls = pct>66?'':pct>33?'amber':'red';
+  var diff = debt.dueDay ? debt.dueDay - new Date().getDate() : 99;
+  var dueBadge = '';
+  if(debt.dueDay){
+    if(diff<0 && diff>-5) dueBadge = '<span class="due-badge due-red">OVERDUE</span>';
+    else if(diff>=0 && diff<=3) dueBadge = '<span class="due-badge due-red">Due in '+diff+' day'+(diff===1?'':'s')+'</span>';
+    else if(diff>3 && diff<=7) dueBadge = '<span class="due-badge due-amber">Due '+debt.dueDay+'th</span>';
+    else dueBadge = '<span class="due-badge due-normal">Due '+debt.dueDay+'th</span>';
+  }
+  var endBadge = debt.endLabel ? '<span style="font-size:10px;background:var(--green-bg);color:var(--green);padding:1px 6px;border-radius:99px;margin-left:6px;">Done '+debt.endLabel+'</span>' : '';
+  var noteHtml = debt.note ? '<div class="note-box">'+debt.note+'</div>' : '';
+  var paidBtn = debt.monthly>0 ? '<button class="btn-sm btn-success-sm" onclick="markPaid('+debt.id+')">&#10003; Mark paid ('+fmt(debt.monthly)+')</button>' : '';
+
+  card.innerHTML =
+    '<div class="debt-name">'+debt.name+dueBadge+endBadge+'</div>'+
+    '<div class="debt-meta">'+debt.sub+'</div>'+
+    noteHtml+
+    '<div class="debt-amounts">'+
+      '<div class="debt-stat"><div class="debt-stat-label">Balance</div><div class="debt-stat-value red">'+fmt(debt.balance)+'</div></div>'+
+      '<div class="debt-stat"><div class="debt-stat-label">Monthly due</div><div class="debt-stat-value">'+(debt.monthly>0?fmt(debt.monthly):'&mdash;')+'</div></div>'+
+    '</div>'+
+    '<div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text3);margin-bottom:3px;"><span>Paid off</span><span>'+pct+'%</span></div>'+
+    '<div class="progress-bg"><div class="progress-fill '+barCls+'" style="width:'+pct+'%"></div></div>'+
+    '<div class="debt-actions" style="margin-top:10px;">'+paidBtn+'<button class="btn-sm btn-outline-sm" onclick="toggleForm('+debt.id+')">Update balance</button></div>'+
+    '<div class="update-form" id="form-'+debt.id+'">'+
+      '<label>Payment made (P)</label><input type="number" id="pay-'+debt.id+'" placeholder="Amount paid">'+
+      '<label>Interest added (P)</label><input type="number" id="int-'+debt.id+'" placeholder="0">'+
+      '<button class="btn btn-primary" style="margin-top:8px;" onclick="applyUpdate('+debt.id+')">Apply</button>'+
+    '</div>';
+
+  return card.outerHTML;
+}
+function saveChecklist(){
+  const checks=[];
+  document.querySelectorAll('#page-friday input[type=checkbox]').forEach(cb=>checks.push(cb.checked));
+  const d=getData();d.fridayChecks=checks;saveData(d);
+  document.querySelectorAll('#page-friday .checklist-text').forEach((el,i)=>el.classList.toggle('checked',checks[i]||false));
+}
+
+function loadChecklist(){
+  const checks=(getData().fridayChecks)||[];
+  document.querySelectorAll('#page-friday input[type=checkbox]').forEach((cb,i)=>{cb.checked=checks[i]||false;});
+  document.querySelectorAll('#page-friday .checklist-text').forEach((el,i)=>el.classList.toggle('checked',checks[i]||false));
+}
+
+function resetChecklist(){
+  if(!confirm('Reset Friday checklist?'))return;
+  const d=getData();d.fridayChecks=[];saveData(d);loadChecklist();toast('Checklist reset!');
+}
+
+function renderAll(){
+  const d=getData();
+  const expenses=d.expenses||[];const weekIncome=d.weekIncome||0;
+  const totalSpent=expenses.reduce((s,e)=>s+e.amount,0);
+  const remaining=weekIncome-totalSpent;
+  const pct=weekIncome>0?Math.min(100,Math.round(totalSpent/weekIncome*100)):0;
+
+  document.getElementById('log-income').textContent=fmt(weekIncome);
+  document.getElementById('log-spent').textContent=fmt(totalSpent);
+  const remEl=document.getElementById('log-remaining');remEl.textContent=fmt(remaining);remEl.style.color=remaining>=0?'var(--green)':'var(--red)';
+  const prog=document.getElementById('log-progress');prog.style.width=pct+'%';prog.className='progress-fill '+(pct>80?'red':pct>60?'amber':'');
+
+  document.getElementById('sum-income').textContent=fmt(weekIncome);
+  document.getElementById('sum-spent').textContent=fmt(totalSpent);
+  const sr=document.getElementById('sum-remaining');sr.textContent=fmt(remaining);sr.className='metric-value '+(remaining>=0?'green':'red');
+  document.getElementById('sum-count').textContent=expenses.length;
+
+  const today=new Date().toLocaleDateString('en-PH',{month:'short',day:'numeric'});
+  const todayExp=expenses.filter(e=>e.date===today);
+  const todayEl=document.getElementById('today-entries');
+  todayEl.innerHTML=todayExp.length===0?'<div class="empty">Nothing logged today yet</div>':
+    todayExp.map(e=>'<div class="list-item"><div style="font-size:18px;margin-right:10px;">'+e.cat.split(' ')[0]+'</div><div class="list-item-info"><div class="list-item-name">'+e.desc+'</div><div class="list-item-meta">'+e.cat+' · '+e.time+'</div></div><div style="display:flex;align-items:center;gap:8px;"><span class="list-item-amount red">'+fmt(e.amount)+'</span><button class="btn-sm btn-danger-sm" onclick="deleteExpense('+e.id+')">x</button></div></div>').join('');
+
+  const catTotals={};
+  expenses.forEach(e=>{catTotals[e.cat]=(catTotals[e.cat]||0)+e.amount;});
+  const maxCat=Math.max(...Object.values(catTotals),1);
+  const activeCats=Object.keys(catTotals).sort((a,b)=>catTotals[b]-catTotals[a]);
+  const catEl=document.getElementById('cat-list');
+  catEl.innerHTML=activeCats.length===0?'<div class="empty">No entries yet</div>':
+    activeCats.map(c=>'<div style="padding:8px 0;border-bottom:1px solid var(--border);"><div style="display:flex;justify-content:space-between;margin-bottom:3px;"><span style="font-size:13px;">'+c+'</span><span style="font-size:13px;font-weight:600;color:var(--red);">'+fmt(catTotals[c])+'</span></div><div class="progress-bg"><div class="progress-fill red" style="width:'+Math.round(catTotals[c]/maxCat*100)+'%"></div></div></div>').join('');
+
+  const allEl=document.getElementById('all-entries');
+  allEl.innerHTML=expenses.length===0?'<div class="empty">No entries yet</div>':
+    [...expenses].reverse().map(e=>'<div class="list-item"><div style="font-size:16px;margin-right:8px;">'+e.cat.split(' ')[0]+'</div><div class="list-item-info"><div class="list-item-name">'+e.desc+'</div><div class="list-item-meta">'+e.cat+' · '+e.date+' '+e.time+'</div></div><div style="display:flex;align-items:center;gap:6px;"><span class="list-item-amount red">'+fmt(e.amount)+'</span><button class="btn-sm btn-danger-sm" onclick="deleteExpense('+e.id+')">x</button></div></div>').join('');
+
+  if(!d.debts){d.debts=getDefaultDebts();saveData(d);}
+  const debts=d.debts;
+  document.getElementById('debt-total').textContent=fmt(debts.reduce((s,x)=>s+x.balance,0));
+  document.getElementById('debt-count').textContent=debts.filter(x=>x.balance>0).length;
+
+  var groups=['Installment loans','Credit cards','Other debts'];
+  var debtHTML='';
+  for(var gi=0;gi<groups.length;gi++){
+    var g=groups[gi];
+    var list=debts.filter(function(x){return x.group===g;});
+    if(!list.length) continue;
+    debtHTML+='<div class="month-header">'+g+'</div>';
+    for(var di=0;di<list.length;di++) debtHTML+=renderDebtCard(list[di]);
+  }
+  document.getElementById('debt-list').innerHTML=debtHTML;
+
+  const wh=document.getElementById('weekly-history');
+  const history=d.weeklyHistory||[];
+  if(wh){
+    wh.innerHTML=history.length===0?'<div class="empty">No income logged yet</div>':
+      history.slice(0,10).map(function(h){
+        var diffStr='';
+        if(h.expected>0){
+          var d2=h.amount-h.expected;
+          diffStr='<span style="font-size:11px;margin-left:6px;color:'+(d2>=0?'var(--green)':'var(--red)')+';">'+(d2>=0?'+':'')+fmt(d2)+' vs expected</span>';
+        }
+        return '<div class="list-item"><div class="list-item-info"><div class="list-item-name">'+h.note+diffStr+'</div><div class="list-item-meta">'+h.date+(h.expected>0?' · Expected '+fmt(h.expected):'')+'</div></div><div class="list-item-amount green">'+fmt(h.amount)+'</div></div>';
+      }).join('');
+  }
+
+  // Render week history with chart
+  var wkh=document.getElementById('week-history-list');
+  var wkg=document.getElementById('week-history-chart');
+  var weekHistory=d.weekHistory||[];
+  if(wkh){
+    if(weekHistory.length===0){
+      wkh.innerHTML='<div class="empty">Close out a week to see history here</div>';
+    } else {
+      wkh.innerHTML=weekHistory.slice(0,8).map(function(w){
+        var saved=w.weekIncome-w.totalSpent;
+        var pct=w.weekIncome>0?Math.min(100,Math.round(w.totalSpent/w.weekIncome*100)):0;
+        return '<div style="padding:10px 0;border-bottom:1px solid var(--border);">'+
+          '<div style="display:flex;justify-content:space-between;margin-bottom:4px;">'+
+            '<span style="font-size:12px;font-weight:600;">'+w.date+'</span>'+
+            '<span style="font-size:12px;font-weight:600;color:'+(saved>=0?'var(--green)':'var(--red)')+';">'+(saved>=0?'Saved ':'Over ')+fmt(Math.abs(saved))+'</span>'+
+          '</div>'+
+          '<div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text3);margin-bottom:4px;">'+
+            '<span>Income: '+fmt(w.weekIncome)+'</span><span>Spent: '+fmt(w.totalSpent)+'</span>'+
+          '</div>'+
+          '<div class="progress-bg"><div class="progress-fill '+(pct>90?'red':pct>70?'amber':'')+'" style="width:'+pct+'%"></div></div>'+
+        '</div>';
+      }).join('');
+    }
+  }
+  if(wkg && weekHistory.length>1){
+    var recent=weekHistory.slice(0,6).reverse();
+    var maxAmt=Math.max.apply(null,recent.map(function(w){return Math.max(w.weekIncome,w.totalSpent);}));
+    var barW=Math.floor(280/recent.length)-8;
+    var svgH=120;
+    var bars=recent.map(function(w,i){
+      var incH=Math.round((w.weekIncome/maxAmt)*(svgH-20));
+      var spH=Math.round((w.totalSpent/maxAmt)*(svgH-20));
+      var x=i*(barW*2+12)+10;
+      return '<rect x="'+x+'" y="'+(svgH-incH)+'" width="'+barW+'" height="'+incH+'" fill="var(--green)" opacity="0.7" rx="3"/>'+
+             '<rect x="'+(x+barW+2)+'" y="'+(svgH-spH)+'" width="'+barW+'" height="'+spH+'" fill="var(--red)" opacity="0.7" rx="3"/>';
+    }).join('');
+    wkg.innerHTML='<svg width="100%" height="'+(svgH+20)+'" viewBox="0 0 300 '+(svgH+20)+'">'+
+      '<text x="10" y="'+(svgH+15)+'" font-size="9" fill="var(--text3)">older</text>'+
+      '<text x="270" y="'+(svgH+15)+'" font-size="9" fill="var(--text3)">recent</text>'+
+      bars+
+      '<rect x="200" y="5" width="10" height="8" fill="var(--green)" opacity="0.7" rx="1"/><text x="213" y="13" font-size="9" fill="var(--text3)">income</text>'+
+      '<rect x="250" y="5" width="10" height="8" fill="var(--red)" opacity="0.7" rx="1"/><text x="263" y="13" font-size="9" fill="var(--text3)">spent</text>'+
+    '</svg>';
+  }
+
+  loadChecklist();
+}
+
+document.getElementById('current-date').textContent=new Date().toLocaleDateString('en-PH',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+const TRACKER_VERSION = 3;
+const _d=getData();
+// Force reset if version mismatch or old format
+if(!_d.version || _d.version < TRACKER_VERSION || !_d.debts || (_d.debts.length && ['urgent','june','july'].includes(_d.debts[0].group))){
+  _d.debts = getDefaultDebts();
+  _d.version = TRACKER_VERSION;
+  saveData(_d);
+}
+renderAll();
+</script>
+</body>
+</html>
